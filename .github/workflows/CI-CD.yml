@@ -3,6 +3,8 @@ name:  Build & Push Microservices
 on:
   push:
     branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
 
 jobs:
   build-and-push:
@@ -21,21 +23,21 @@ jobs:
     - name:  Construir y subir login-producer
       uses: docker/build-push-action@v5
       with:
-        context: ./login-producer
+        context: ./session-audit/login-producer
         push: true
         tags: ${{ secrets.DOCKER_USERNAME }}/login-producer:latest
 
     - name:  Construir y subir rating-limit-service
       uses: docker/build-push-action@v5
       with:
-        context: ./rate-limit-service
+        context: ./session-audit/rate-limit-service
         push: true
         tags: ${{ secrets.DOCKER_USERNAME }}/rate-limit-service:latest
 
     - name:  Construir y subir session-processor
       uses: docker/build-push-action@v5
       with:
-        context: ./session-processor
+        context: ./session-audit/session-processor
         push: true
         tags: ${{ secrets.DOCKER_USERNAME }}/session-processor:latest
     - name:  Ejecutar tests
