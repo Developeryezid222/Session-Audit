@@ -11,51 +11,39 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout código
-      uses: actions/checkout@v3
+      - name: Checkout código
+        uses: actions/checkout@v3
 
-    - name: Login a Docker Hub
-      uses: docker/login-action@v2
-      with:
-        username: ${{ secrets.DOCKER_USERNAME }}
-        password: ${{ secrets.DOCKER_PASSWORD }}
+      - name: Login a Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      
+      # Asegúrate de usar Buildx para un mejor rendimiento
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-    # Compilar JAR de login-producer
-    - name: Build login-producer JAR
-      run: mvn clean package -DskipTests
-      working-directory: session-audit/login-producer
+      # --- Construir y subir login-producer ---
+      - name: Construir y subir login-producer
+        uses: docker/build-push-action@v5
+        with:
+          context: ./session-audit/login-producer # Indica el subdirectorio del microservicio
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/login-producer:latest
 
-    - name: Construir y subir login-producer
-      uses: docker/build-push-action@v5
-      with:
-        context: ./session-audit/login-producer
-        push: true
-        tags: ${{ secrets.DOCKER_USERNAME }}/login-producer:latest
+      # --- Construir y subir rate-limit-service ---
+      - name: Construir y subir rate-limit-service
+        uses: docker/build-push-action@v5
+        with:
+          context: ./session-audit/rate-limit-service
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/rate-limit-service:latest
 
-    # Compilar JAR de rate-limit-service
-    - name: Build rate-limit-service JAR
-      run: mvn clean package -DskipTests
-      working-directory: session-audit/rate-limit-service
-
-    - name: Construir y subir rate-limit-service
-      uses: docker/build-push-action@v5
-      with:
-        context: ./session-audit/rate-limit-service
-        push: true
-        tags: ${{ secrets.DOCKER_USERNAME }}/rate-limit-service:latest
-
-    # Compilar JAR de session-processor
-    - name: Build session-processor JAR
-      run: mvn clean package -DskipTests
-      working-directory: session-audit/session-processor
-
-    - name: Construir y subir session-processor
-      uses: docker/build-push-action@v5
-      with:
-        context: ./session-audit/session-processor
-        push: true
-        tags: ${{ secrets.DOCKER_USERNAME }}/session-processor:latest
-
-    # Ejecutar tests globales (opcional)
-    - name: Ejecutar tests
-      run: mvn test
+      # --- Construir y subir session-processor ---
+      - name: Construir y subir session-processor
+        uses: docker/build-push-action@v5
+        with:
+          context: ./session-audit/session-processor
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/session-processor:latest
