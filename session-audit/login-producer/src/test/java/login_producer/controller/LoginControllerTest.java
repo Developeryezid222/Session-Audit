@@ -12,6 +12,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.anonymous;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -60,10 +61,12 @@ public class LoginControllerTest {
         String requestBody = "{\"userId\": \"user1\"}";
 
         mockMvc.perform(post("/login")
+                        .with(anonymous()) // Simula una petición sin autenticación
                         .contentType(String.valueOf(MediaType.APPLICATION_JSON))
                         .content(requestBody))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized()); // Espera un 401
     }
+
 
 
 }

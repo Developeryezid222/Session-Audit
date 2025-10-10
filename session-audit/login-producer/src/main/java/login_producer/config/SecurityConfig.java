@@ -26,8 +26,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests((request) -> request
 
                         // Permite el acceso a /login SÓLO a usuarios autenticados.
-                        .requestMatchers("/login").permitAll()
-                        .anyRequest().authenticated()
+                        .requestMatchers("/login").authenticated()
+                        .anyRequest().permitAll()
                 )
                 // 2. Configuración de Autenticación (Mecanismo de Login)
                 // Habilita la autenticación básica HTTP. El navegador pedirá un usuario/contraseña.
