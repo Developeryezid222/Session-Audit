@@ -44,7 +44,7 @@ public class RedisConfig {
 
         // 2. Configuración de la conexión a Redis (standalone)
         RedisStandaloneConfiguration configuration = new RedisStandaloneConfiguration();
-        configuration.setHostName("localhost"); // ⚠️ "localhost"
+        configuration.setHostName("localhost"); 
         configuration.setPort(6379);
 
         // 3. Crear la fábrica de conexiones con Lettuce
